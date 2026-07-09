@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Nalar Kritis — Keanekaragaman Hayati</title>
+<style>
+  :root{
+    --forest-950:#0f1b14;
+    --forest-900:#16261c;
+    --forest-800:#1f3327;
+    --moss-600:#3f6b4a;
+    --moss-400:#6b9a72;
+    --amber-500:#c98a3a;
+    --amber-400:#e0a659;
+    --parchment:#f2ead9;
+    --parchment-dim:#cfc6ac;
+    --bark:#2b1e14;
+    --danger:#b5533f;
+    --good:#5c8a52;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  @font-face{
+    font-family:'Fraunces';
+    src: local('Georgia');
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 8%, rgba(107,154,114,0.10), transparent 40%),
+      radial-gradient(circle at 85% 92%, rgba(201,138,58,0.08), transparent 45%),
+      var(--forest-950);
+    color:var(--parchment);
+    font-family:var(--font-body);
+    min-height:100vh;
+    padding:0 0 80px 0;
+  }
+
+  header{
+    position:relative;
+    padding:56px 24px 40px;
+    text-align:center;
+    border-bottom:1px solid rgba(207,198,172,0.15);
+    overflow:hidden;
+  }
+  header::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(207,198,172,0.035) 0px, rgba(207,198,172,0.035) 1px, transparent 1px, transparent 28px);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    font-size:12px;
+    color:var(--amber-400);
+    margin-bottom:14px;
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(28px, 5vw, 46px);
+    margin:0 0 12px;
+    color:var(--parchment);
+    letter-spacing:-0.01em;
+  }
+  header p.sub{
+    max-width:560px;
+    margin:0 auto;
+    color:var(--parchment-dim);
+    font-size:15px;
+    line-height:1.6;
+  }
+
+  .meter-wrap{
+    max-width:640px;
+    margin:32px auto 0;
+    padding:18px 22px;
+    background:rgba(31,51,39,0.55);
+    border:1px solid rgba(107,154,114,0.35);
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    gap:18px;
+  }
+  .meter-label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    color:var(--parchment-dim);
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .meter-track{
+    flex:1;
+    height:10px;
+    border-radius:6px;
+    background:rgba(15,27,20,0.8);
+    overflow:hidden;
+    border:1px solid rgba(207,198,172,0.15);
+  }
+  .meter-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--moss-600), var(--amber-500));
+    transition:width 0.5s ease;
+    border-radius:6px 0 0 6px;
+  }
+  .meter-score{
+    font-family:var(--font-mono);
+    font-size:13px;
+    color:var(--amber-400);
+    min-width:52px;
+    text-align:right;
+  }
+
+  main{
+    max-width:760px;
+    margin:0 auto;
+    padding:44px 20px 0;
+  }
+
+  .card{
+    background:var(--forest-900);
+    border:1px solid rgba(107,154,114,0.22);
+    border-radius:14px;
+    padding:30px 28px;
+    margin-bottom:22px;
+    position:relative;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.02) inset, 0 12px 30px rgba(0,0,0,0.25);
+  }
+
+  .qhead{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    margin-bottom:16px;
+  }
+  .qnum{
+    font-family:var(--font-mono);
+    color:var(--amber-400);
+    font-size:13px;
+    letter-spacing:0.05em;
+    border:1px solid rgba(201,138,58,0.4);
+    padding:2px 9px;
+    border-radius:20px;
+    white-space:nowrap;
+  }
+  .qtag{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--moss-400);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+  }
+
+  .qtext{
+    font-family:var(--font-display);
+    font-size:18px;
+    line-height:1.55;
+    color:var(--parchment);
+    margin:0 0 20px;
+    font-weight:500;
+  }
+  .qtext .stimulus{
+    display:block;
+    margin-top:10px;
+    padding:14px 16px;
+    background:rgba(15,27,20,0.6);
+    border-left:3px solid var(--moss-400);
+    border-radius:0 8px 8px 0;
+    font-family:var(--font-body);
+    font-size:14.5px;
+    color:var(--parchment-dim);
+    font-weight:400;
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:13px 16px;
+    border-radius:10px;
+    border:1px solid rgba(207,198,172,0.16);
+    background:rgba(242,234,217,0.02);
+    cursor:pointer;
+    transition:border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .opt:hover{
+    border-color:var(--moss-400);
+    background:rgba(107,154,114,0.08);
+  }
+  .opt .letter{
+    font-family:var(--font-mono);
+    font-size:13px;
+    color:var(--amber-400);
+    border:1px solid rgba(201,138,58,0.5);
+    width:24px;
+    height:24px;
+    min-width:24px;
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-top:1px;
+  }
+  .opt .otext{
+    font-size:14.5px;
+    line-height:1.5;
+    color:var(--parchment);
+  }
+
+  .opt.correct{
+    border-color:var(--good);
+    background:rgba(92,138,82,0.18);
+  }
+  .opt.correct .letter{
+    background:var(--good);
+    border-color:var(--good);
+    color:var(--forest-950);
+  }
+  .opt.wrong{
+    border-color:var(--danger);
+    background:rgba(181,83,63,0.14);
+  }
+  .opt.wrong .letter{
+    background:var(--danger);
+    border-color:var(--danger);
+    color:var(--parchment);
+  }
+  .opt.disabled{
+    cursor:default;
+    pointer-events:none;
+  }
+  .opt.dim{
+    opacity:0.45;
+  }
+
+  .feedback{
+    margin-top:16px;
+    padding:14px 16px;
+    border-radius:10px;
+    font-size:14px;
+    line-height:1.6;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.right{
+    background:rgba(92,138,82,0.12);
+    border:1px solid rgba(92,138,82,0.4);
+    color:#d8ead2;
+  }
+  .feedback.miss{
+    background:rgba(181,83,63,0.1);
+    border:1px solid rgba(181,83,63,0.4);
+    color:#f0d3cb;
+  }
+  .feedback b{color:var(--amber-400);}
+
+  .summary{
+    text-align:center;
+    padding:44px 28px 40px;
+    border-radius:14px;
+    background:linear-gradient(180deg, rgba(31,51,39,0.6), rgba(15,27,20,0.6));
+    border:1px solid rgba(107,154,114,0.3);
+    display:none;
+  }
+  .summary.show{display:block;}
+  .summary .big{
+    font-family:var(--font-display);
+    font-size:52px;
+    color:var(--amber-400);
+    margin:6px 0;
+  }
+  .summary .tier{
+    font-family:var(--font-mono);
+    font-size:13px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--moss-400);
+    margin-bottom:6px;
+  }
+  .summary p{
+    max-width:480px;
+    margin:14px auto 0;
+    color:var(--parchment-dim);
+    font-size:14.5px;
+    line-height:1.6;
+  }
+  .reset-btn{
+    margin-top:22px;
+    font-family:var(--font-mono);
+    font-size:13px;
+    letter-spacing:0.05em;
+    background:transparent;
+    border:1px solid var(--amber-500);
+    color:var(--amber-400);
+    padding:11px 22px;
+    border-radius:8px;
+    cursor:pointer;
+    transition:background 0.15s ease, color 0.15s ease;
+  }
+  .reset-btn:hover{
+    background:var(--amber-500);
+    color:var(--forest-950);
+  }
+
+  footer{
+    text-align:center;
+    padding:36px 20px 0;
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    color:rgba(207,198,172,0.4);
+    letter-spacing:0.04em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+
+  @media (max-width:520px){
+    .card{padding:22px 18px;}
+    .meter-wrap{flex-wrap:wrap;}
+    .meter-label{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Biologi · Kelas X · Fase E</div>
+  <h1>Keanekaragaman Hayati</h1>
+  <p class="sub">10 soal pilihan ganda berbasis penalaran — bukan sekadar hafalan. Setiap soal menuntutmu membaca data, kasus, atau ilustrasi sebelum memutuskan jawaban.</p>
+
+  <div class="meter-wrap">
+    <span class="meter-label">Indeks Jawaban Benar</span>
+    <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+    <span class="meter-score" id="meterScore">0/10</span>
+  </div>
+</header>
+
+<main id="quizContainer"></main>
+
+<main style="padding-top:0;">
+  <div class="summary" id="summary">
+    <div class="tier" id="tierLabel">Hasil Akhir</div>
+    <div class="big" id="finalScore">0/10</div>
+    <div id="tierDesc" style="font-family:var(--font-mono); font-size:13px; color:var(--parchment-dim);"></div>
+    <p id="finalMsg"></p>
+    <button class="reset-btn" onclick="resetQuiz()">Ulangi Kuis</button>
+  </div>
+</main>
+
+<footer>keanekaragaman-hayati · kelas-x · biologi.io</footer>
+
+<script>
+const questions = [
+  {
+    tag: "Tingkat Keanekaragaman",
+    text: "Seorang peneliti mengamati satu populasi ayam kampung di sebuah desa. Ia menemukan variasi warna bulu (hitam, putih, cokelat, belang), ukuran tubuh, dan bentuk jengger di antara individu-individu tersebut, padahal semuanya berasal dari spesies yang sama.",
+    stimulus: "Fenomena variasi tersebut paling tepat digolongkan sebagai keanekaragaman hayati pada tingkat...",
+    options: [
+      "Ekosistem, karena melibatkan banyak individu dalam satu habitat",
+      "Gen, karena variasi terjadi antarindividu dalam satu spesies akibat kombinasi alel",
+      "Spesies, karena ayam kampung merupakan satu jenis makhluk hidup",
+      "Populasi, karena ayam-ayam tersebut hidup berkelompok di satu desa",
+      "Komunitas, karena melibatkan interaksi antarindividu ayam"
+    ],
+    correct: 1,
+    explain: "Variasi warna bulu, ukuran tubuh, dan bentuk jengger pada individu-individu dalam satu spesies (ayam kampung) disebabkan oleh perbedaan susunan gen atau alel. Ini adalah ciri khas keanekaragaman tingkat gen, bukan tingkat spesies maupun ekosistem, karena seluruh individu tetap dalam satu spesies yang sama."
+  },
+  {
+    tag: "Analisis Data Ekosistem",
+    text: "Dua kawasan hutan diteliti oleh tim biologi. Hutan A memiliki 5 jenis pohon dengan jumlah individu yang hampir merata. Hutan B memiliki 5 jenis pohon juga, tetapi 90% individunya didominasi oleh satu jenis pohon saja.",
+    stimulus: "Manakah pernyataan yang paling tepat mengenai keanekaragaman hayati kedua hutan tersebut?",
+    options: [
+      "Hutan A dan B memiliki keanekaragaman yang sama karena jumlah jenisnya sama",
+      "Hutan B lebih beragam karena memiliki satu jenis yang mendominasi dan mudah diidentifikasi",
+      "Hutan A memiliki keanekaragaman lebih tinggi karena kemerataan individu antarjenis lebih besar",
+      "Keanekaragaman tidak dapat dinilai tanpa mengetahui luas hutan",
+      "Hutan B lebih stabil sehingga keanekaragamannya otomatis lebih tinggi"
+    ],
+    correct: 2,
+    explain: "Keanekaragaman spesies tidak hanya ditentukan oleh jumlah jenis (kekayaan jenis), tetapi juga oleh kemerataan (evenness) sebaran individu antarjenis. Meski jumlah jenis sama, Hutan A yang individunya tersebar merata antarjenis memiliki indeks keanekaragaman lebih tinggi dibanding Hutan B yang didominasi satu jenis."
+  },
+  {
+    tag: "Garis Wallace & Weber",
+    text: "Indonesia memiliki kekayaan fauna yang sangat khas, di mana wilayah bagian barat (Sumatra, Jawa, Kalimantan) memiliki fauna bercorak Asiatis, sedangkan wilayah timur (Papua) memiliki fauna bercorak Australis.",
+    stimulus: "Fakta bahwa fauna di Sulawesi bersifat peralihan (endemik dan campuran) paling tepat dijelaskan oleh...",
+    options: [
+      "Sulawesi terletak di antara garis Wallace dan garis Weber sehingga menjadi zona peralihan dengan fauna endemik tinggi",
+      "Sulawesi memiliki iklim yang tidak stabil sehingga fauna terus bermigrasi",
+      "Fauna di Sulawesi sengaja didatangkan manusia dari berbagai wilayah",
+      "Garis Wallace membelah Sulawesi menjadi dua zona iklim yang berbeda",
+      "Sulawesi adalah pulau vulkanik muda sehingga tidak memiliki fauna asli"
+    ],
+    correct: 0,
+    explain: "Sulawesi, Maluku, dan Nusa Tenggara berada di zona peralihan (Wallacea) yang diapit oleh garis Wallace (pemisah fauna Asiatis) dan garis Weber (pemisah fauna Australis). Kondisi geologis ini menyebabkan wilayah tersebut memiliki tingkat endemisitas fauna yang tinggi dan karakter campuran."
+  },
+  {
+    tag: "Ancaman & Konservasi",
+    text: "Sebuah perusahaan membuka lahan sawit dengan cara membakar hutan gambut seluas ratusan hektar. Beberapa bulan kemudian, populasi orangutan di kawasan tersebut menurun drastis dan beberapa spesies burung endemik tidak lagi ditemukan.",
+    stimulus: "Dampak utama dari peristiwa tersebut terhadap keanekaragaman hayati adalah...",
+    options: [
+      "Peningkatan keanekaragaman gen karena orangutan bermigrasi ke wilayah baru",
+      "Fragmentasi dan hilangnya habitat yang menyebabkan penurunan keanekaragaman spesies dan gen sekaligus",
+      "Tidak berpengaruh signifikan karena sawit juga merupakan tumbuhan yang menambah biomassa",
+      "Peningkatan keanekaragaman ekosistem karena munculnya ekosistem perkebunan baru yang produktif",
+      "Perubahan hanya bersifat sementara dan populasi akan pulih dengan sendirinya dalam waktu singkat"
+    ],
+    correct: 1,
+    explain: "Pembakaran hutan menyebabkan hilangnya habitat asli (deforestasi dan fragmentasi habitat). Populasi yang tersisa menjadi lebih kecil dan terisolasi, sehingga variasi genetik menyempit (genetic bottleneck), sementara spesies yang bergantung pada habitat tersebut dapat punah lokal. Ini menurunkan keanekaragaman pada tingkat gen maupun spesies."
+  },
+  {
+    tag: "Konservasi In-situ vs Ex-situ",
+    text: "Pemerintah menetapkan Taman Nasional Ujung Kulon untuk melindungi badak Jawa di habitat aslinya. Di sisi lain, Kebun Raya Bogor mengoleksi berbagai jenis tumbuhan langka dari seluruh Indonesia untuk ditanam dan diteliti di luar habitat aslinya.",
+    stimulus: "Perbedaan mendasar strategi konservasi pada kedua kasus tersebut adalah...",
+    options: [
+      "Taman Nasional Ujung Kulon adalah konservasi ex-situ, Kebun Raya Bogor adalah in-situ",
+      "Keduanya merupakan bentuk konservasi in-situ karena melibatkan lahan konservasi yang luas",
+      "Taman Nasional Ujung Kulon adalah konservasi in-situ (di habitat asli), Kebun Raya Bogor adalah konservasi ex-situ (di luar habitat asli)",
+      "Keduanya merupakan konservasi ex-situ karena dikelola oleh pemerintah",
+      "Perbedaannya hanya terletak pada jenis organisme, bukan pada lokasi konservasi"
+    ],
+    correct: 2,
+    explain: "Konservasi in-situ dilakukan di habitat asli organisme tersebut, seperti taman nasional atau cagar alam. Konservasi ex-situ dilakukan di luar habitat asli, seperti kebun raya, kebun binatang, atau bank benih. Ujung Kulon melindungi badak di tempat aslinya (in-situ), sedangkan Kebun Raya Bogor memindahkan tumbuhan ke lokasi baru (ex-situ)."
+  },
+  {
+    tag: "Klasifikasi Makhluk Hidup",
+    text: "Perhatikan empat organisme berikut: (1) Panthera tigris, (2) Panthera leo, (3) Felis catus, (4) Canis lupus.",
+    stimulus: "Berdasarkan sistem klasifikasi biner (binomial nomenklatur), pasangan organisme yang memiliki kekerabatan paling dekat adalah...",
+    options: [
+      "Panthera tigris dan Canis lupus, karena keduanya adalah karnivora",
+      "Felis catus dan Canis lupus, karena keduanya adalah hewan peliharaan",
+      "Panthera tigris dan Panthera leo, karena berada dalam genus yang sama",
+      "Panthera leo dan Felis catus, karena keduanya tergolong kucing besar",
+      "Semua organisme memiliki kekerabatan yang sama karena tergolong mamalia"
+    ],
+    correct: 2,
+    explain: "Dalam nomenklatur binomial, nama genus adalah kata pertama. Panthera tigris dan Panthera leo berbagi genus yang sama (Panthera), menunjukkan kekerabatan yang lebih dekat dibanding organisme dengan genus berbeda seperti Felis atau Canis, meskipun semuanya tergolong dalam famili karnivora atau kelas mamalia."
+  },
+  {
+    tag: "Interpretasi Grafik",
+    text: "Sebuah grafik penelitian menunjukkan jumlah spesies amfibi di lima kawasan hutan tropis dengan tingkat kelembapan berbeda: Kawasan I (kelembapan rendah, 3 spesies), Kawasan II (kelembapan sedang, 8 spesies), Kawasan III (kelembapan tinggi, 15 spesies), Kawasan IV (kelembapan sangat tinggi, 14 spesies), Kawasan V (kelembapan ekstrem/tergenang, 4 spesies).",
+    stimulus: "Kesimpulan yang paling didukung oleh data tersebut adalah...",
+    options: [
+      "Keanekaragaman amfibi berbanding lurus dengan kelembapan tanpa batas",
+      "Kelembapan tidak memengaruhi keanekaragaman spesies amfibi sama sekali",
+      "Keanekaragaman amfibi tertinggi terjadi pada kondisi kelembapan optimum, bukan pada kelembapan paling ekstrem",
+      "Semakin ekstrem kelembapan, semakin tinggi keanekaragaman spesies",
+      "Data tersebut hanya berlaku untuk hewan berdarah panas, bukan amfibi"
+    ],
+    correct: 2,
+    explain: "Data menunjukkan pola meningkat lalu menurun (bukan linear): keanekaragaman tertinggi ada di kelembapan tinggi (15 spesies), namun menurun lagi saat kelembapan menjadi ekstrem/tergenang (4 spesies). Ini menunjukkan bahwa setiap spesies memiliki kisaran toleransi optimum terhadap faktor lingkungan, bukan hubungan linear sederhana."
+  },
+  {
+    tag: "Keanekaragaman Gen & Pemuliaan",
+    text: "Petani di suatu daerah selama bertahun-tahun hanya menanam satu varietas padi unggul karena hasil panennya tinggi. Suatu saat, wilayah tersebut diserang hama wereng jenis baru dan hampir seluruh tanaman padi gagal panen secara serentak.",
+    stimulus: "Peristiwa ini paling tepat menunjukkan pentingnya keanekaragaman hayati dalam konteks...",
+    options: [
+      "Keseragaman genetik justru menjamin ketahanan pangan jangka panjang",
+      "Rendahnya keanekaragaman genetik (monokultur) meningkatkan kerentanan populasi terhadap hama atau penyakit baru",
+      "Hama wereng muncul akibat penggunaan pupuk kimia, bukan akibat keseragaman genetik",
+      "Keanekaragaman hayati hanya penting untuk ekosistem alami, tidak relevan bagi pertanian",
+      "Varietas unggul seharusnya tidak pernah diserang hama apa pun"
+    ],
+    correct: 1,
+    explain: "Menanam satu varietas secara terus-menerus (monokultur) menyebabkan populasi memiliki variasi genetik yang sangat rendah. Ketika muncul hama atau patogen baru, tidak ada individu dengan gen resistensi yang dapat bertahan, sehingga seluruh populasi rentan gagal secara bersamaan. Inilah pentingnya menjaga keanekaragaman genetik dalam pemuliaan tanaman."
+  },
+  {
+    tag: "Spesies Invasif",
+    text: "Ikan Aligator (Atractosteus spatula) yang bukan asli Indonesia dilepasliarkan oleh sebagian orang ke danau-danau alami karena dianggap ikan hias yang menarik. Beberapa tahun kemudian, populasi ikan asli di danau tersebut menurun drastis.",
+    stimulus: "Fenomena tersebut merupakan contoh ancaman keanekaragaman hayati akibat...",
+    options: [
+      "Perubahan iklim global yang menyebabkan ikan asli bermigrasi",
+      "Introduksi spesies invasif/asing yang berkompetisi atau memangsa spesies asli",
+      "Eksploitasi berlebihan terhadap ikan aligator oleh masyarakat",
+      "Fragmentasi habitat akibat pembangunan di sekitar danau",
+      "Polusi air akibat limbah industri di sekitar danau"
+    ],
+    correct: 1,
+    explain: "Pelepasan spesies asing (bukan invasif alami, melainkan introduksi oleh manusia) ke ekosistem baru dapat menyebabkan spesies tersebut berkompetisi merebut sumber makanan atau bahkan memangsa spesies asli yang tidak memiliki mekanisme pertahanan terhadapnya. Ini disebut ancaman oleh spesies invasif, salah satu penyebab utama penurunan keanekaragaman hayati secara global."
+  },
+  {
+    tag: "Manfaat & Nilai Keanekaragaman Hayati",
+    text: "Sebuah desa di tepi hutan menjaga kelestarian pohon-pohon di hulu sungai. Warga meyakini bahwa dengan menjaga hutan, ketersediaan air bersih di desa tetap terjaga sepanjang tahun, meskipun mereka tidak memanen hasil hutan tersebut secara langsung.",
+    stimulus: "Manfaat keanekaragaman hayati yang paling sesuai dengan situasi tersebut adalah...",
+    options: [
+      "Nilai konsumtif langsung, karena warga memanfaatkan kayu untuk dijual",
+      "Nilai estetika, karena hutan yang lebat terlihat indah dipandang",
+      "Nilai ekologis (jasa ekosistem), karena hutan berperan menjaga siklus hidrologi dan ketersediaan air",
+      "Nilai ekonomi langsung, karena hutan menjadi sumber pendapatan utama warga",
+      "Nilai keagamaan semata, tanpa kaitan dengan fungsi ekologis"
+    ],
+    correct: 2,
+    explain: "Menjaga hutan tanpa memanfaatkan hasilnya secara langsung menunjukkan pemanfaatan nilai ekologis atau jasa ekosistem, yaitu peran keanekaragaman hayati dalam menjaga proses alami seperti siklus air, penyerapan karbon, dan kesuburan tanah, yang manfaatnya dirasakan meski tidak melalui konsumsi atau perdagangan langsung."
+  }
+];
+
+let selected = new Array(questions.length).fill(null);
+let answered = new Array(questions.length).fill(false);
+let score = 0;
+
+const container = document.getElementById('quizContainer');
+
+function renderQuestions(){
+  container.innerHTML = '';
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'card-' + qi;
+
+    const letters = ['A','B','C','D','E'];
+
+    card.innerHTML = `
+      <div class="qhead">
+        <span class="qnum">Soal ${qi + 1} / ${questions.length}</span>
+        <span class="qtag">${q.tag}</span>
+      </div>
+      <p class="qtext">${q.text}<span class="stimulus">${q.stimulus}</span></p>
+      <div class="options" id="opts-${qi}">
+        ${q.options.map((opt, oi) => `
+          <div class="opt" data-qi="${qi}" data-oi="${oi}">
+            <span class="letter">${letters[oi]}</span>
+            <span class="otext">${opt}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="feedback" id="fb-${qi}"></div>
+    `;
+    container.appendChild(card);
+  });
+
+  document.querySelectorAll('.opt').forEach(el => {
+    el.addEventListener('click', handleAnswer);
+  });
+}
+
+function handleAnswer(e){
+  const el = e.currentTarget;
+  const qi = parseInt(el.dataset.qi);
+  const oi = parseInt(el.dataset.oi);
+
+  if(answered[qi]) return;
+
+  answered[qi] = true;
+  selected[qi] = oi;
+
+  const q = questions[qi];
+  const isCorrect = (oi === q.correct);
+  if(isCorrect) score++;
+
+  const optsWrap = document.getElementById('opts-' + qi);
+  const opts = optsWrap.querySelectorAll('.opt');
+  opts.forEach((o, idx) => {
+    o.classList.add('disabled');
+    if(idx === q.correct){
+      o.classList.add('correct');
+    } else if(idx === oi && !isCorrect){
+      o.classList.add('wrong');
+    } else {
+      o.classList.add('dim');
+    }
+  });
+
+  const fb = document.getElementById('fb-' + qi);
+  fb.classList.add('show');
+  fb.classList.add(isCorrect ? 'right' : 'miss');
+  fb.innerHTML = (isCorrect ? '<b>Tepat.</b> ' : '<b>Belum tepat.</b> ') + q.explain;
+
+  updateMeter();
+
+  if(answered.every(a => a)){
+    setTimeout(showSummary, 300);
+  }
+}
+
+function updateMeter(){
+  const pct = (score / questions.length) * 100;
+  document.getElementById('meterFill').style.width = pct + '%';
+  document.getElementById('meterScore').textContent = score + '/' + questions.length;
+}
+
+function showSummary(){
+  const summary = document.getElementById('summary');
+  const pct = score / questions.length;
+  document.getElementById('finalScore').textContent = score + '/' + questions.length;
+
+  let tier, desc, msg;
+  if(pct >= 0.9){
+    tier = 'Naturalis Ahli';
+    desc = 'Level: Sangat Baik';
+    msg = 'Pemahamanmu tentang tingkat, ancaman, dan strategi konservasi keanekaragaman hayati sudah matang. Coba tantang dirimu dengan kasus nyata di daerahmu sendiri.';
+  } else if(pct >= 0.7){
+    tier = 'Peneliti Lapangan';
+    desc = 'Level: Baik';
+    msg = 'Kamu sudah memahami sebagian besar konsep kunci. Perhatikan kembali soal yang meleset, khususnya bagian yang menuntut analisis data atau kasus.';
+  } else if(pct >= 0.5){
+    tier = 'Pengamat Pemula';
+    desc = 'Level: Cukup';
+    msg = 'Dasar-dasar sudah terbentuk, tetapi masih perlu memperdalam pemahaman tentang perbedaan tingkat keanekaragaman dan strategi konservasi. Baca ulang penjelasan setiap soal.';
+  } else {
+    tier = 'Perlu Eksplorasi Lagi';
+    desc = 'Level: Perlu Belajar Lagi';
+    msg = 'Cobalah baca ulang materi tingkat keanekaragaman hayati, ancaman, dan konservasi, lalu ulangi kuis ini untuk melatih penalaranmu.';
+  }
+
+  document.getElementById('tierLabel').textContent = tier;
+  document.getElementById('tierDesc').textContent = desc;
+  document.getElementById('finalMsg').textContent = msg;
+  summary.classList.add('show');
+  summary.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function resetQuiz(){
+  selected = new Array(questions.length).fill(null);
+  answered = new Array(questions.length).fill(false);
+  score = 0;
+  document.getElementById('summary').classList.remove('show');
+  updateMeter();
+  renderQuestions();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+renderQuestions();
+</script>
+
+</body>
+</html>
